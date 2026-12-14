@@ -1,6 +1,6 @@
 // Service worker: guarda o app e a TACO para abrir offline.
 // Troque a VERSAO a cada atualização para forçar o celular a baixar a nova.
-const VERSAO = 'dieta-v1';
+const VERSAO = 'dieta-v2';
 const ARQUIVOS = ['./', 'index.html', 'app.js', 'style.css', 'manifest.webmanifest', 'data/taco.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));

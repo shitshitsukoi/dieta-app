@@ -212,7 +212,7 @@ telas.dieta = () => {
   const fibraMeta = estado.referencias.fibraPor1000 * total.kcal / 1000;
   const pctG = total.kcal ? total.gord * 9 / total.kcal * 100 : 0;
   let h = `<div class="card">
-    <h2>${esc(d.nome)} <small>${r0(total.kcal)} kcal</small></h2>
+    <h2><span>${esc(d.nome)} <button class="x" data-acao="renomear-dieta" title="Renomear dieta">✎</button></span><small>${r0(total.kcal)} kcal</small></h2>
     <div class="resumo">
       <div class="kpi"><b>${r0(total.kcal)}</b><span>kcal</span><div class="faixa">ref. ${esc(estado.referencias.kcalRef)}</div></div>
       ${kpi('carb', 'c', 'Carb')}${kpi('prot', 'p', 'Prot')}${kpi('gord', 'g', 'Gord')}
@@ -235,14 +235,16 @@ telas.dieta = () => {
   });
   h += `<div class="linha-botoes">
     <button class="b" data-acao="add-ref">+ refeição</button>
-    <button class="b" data-acao="arquivar">Salvar versão no histórico</button></div>`;
+    <button class="b" data-acao="arquivar">Salvar cópia no histórico</button>
+    <button class="b pri" data-acao="nova-dieta">Nova dieta</button></div>`;
   return h;
 };
 
 telas.calc = () => {
   const itens = listaCalc.map(it => ({ it, ...nutriItem(it) }));
   const t = somar(itens.map(x => x.n));
-  let h = `<div class="card"><h2>Calcular macros</h2>
+  let h = `<div class="card"><h2>Comeu fora da dieta? <small>calcule e registre</small></h2>
+    <div class="faixa" style="margin-bottom:6px">1. Busque cada alimento e informe a quantidade · 2. Toque em "Registrar como extra".</div>
     <input id="busca-calc" placeholder="Buscar alimento (ex.: banana prata, arroz cozido)" autocomplete="off">
     <div id="res-calc" class="lista-busca"></div></div>`;
   h += `<div class="card"><h2>Lista <small>${r0(t.kcal)} kcal · C ${r1(t.carb)} · P ${r1(t.prot)} · G ${r1(t.gord)}</small></h2>`;
@@ -456,8 +458,23 @@ document.addEventListener('click', e => {
         $('#r-up').onclick = () => { if (ri > 0) { const [x] = D.refeicoes.splice(ri, 1); D.refeicoes.splice(ri - 1, 0, x); salvarLocal(); } d.close(); render(); };
         $('#r-del').onclick = () => { if (confirm('Excluir a refeição inteira?')) { D.refeicoes.splice(ri, 1); salvarLocal(); } d.close(); render(); };
       }); break;
+    case 'renomear-dieta': { const n = prompt('Nome da dieta', D.nome); if (n) { D.nome = n; salvarLocal(); render(); } break; }
+    case 'nova-dieta': modal(`<h3 style="margin-top:0">Nova dieta</h3>
+      <div class="faixa">A dieta atual ("${esc(D.nome)}") vai para o histórico e continua acessível em Mais.</div>
+      <label style="margin-top:8px">Nome da nova dieta<input id="n-nome" placeholder="ex.: Ganho de massa"></label>
+      <label style="margin-top:8px">Começar<select id="n-modo"><option value="copia">copiando a atual (para ajustar)</option><option value="vazia">vazia (só as refeições)</option></select></label>
+      <div class="linha-botoes"><button class="b" id="m-cancel">Cancelar</button><button class="b pri" id="n-ok">Criar</button></div>`, d => {
+        $('#m-cancel').onclick = () => d.close();
+        $('#n-ok').onclick = () => {
+          const nome = $('#n-nome').value.trim(); if (!nome) return toast('Dê um nome');
+          estado.historico.push({ id: uid(), data: new Date().toISOString(), dieta: JSON.parse(JSON.stringify(D)) });
+          const nova = JSON.parse(JSON.stringify(D)); nova.nome = nome;
+          if ($('#n-modo').value === 'vazia') nova.refeicoes.forEach(r => r.itens = []);
+          estado.dieta = nova; salvarLocal(); d.close(); render(); toast(`"${D.nome}" foi para o histórico`);
+        };
+      }); break;
     case 'arquivar': {
-      const nome = prompt('Nome desta versão (fica salva no histórico)', D.nome); if (nome == null) break;
+      const nome = prompt('Salvar uma cópia da dieta atual no histórico (ela continua sendo a atual). Nome da cópia:', D.nome); if (nome == null) break;
       estado.historico.push({ id: uid(), data: new Date().toISOString(), dieta: JSON.parse(JSON.stringify({ ...D, nome: nome || D.nome })) });
       salvarLocal(); toast('Versão salva no histórico'); break;
     }
