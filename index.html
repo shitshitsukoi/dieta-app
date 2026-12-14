@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dieta">
+<title>Dieta</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <h1 id="titulo">Dieta</h1>
+  <span id="sync" class="sync" title="Sincronização">●</span>
+</header>
+
+<main id="view"></main>
+
+<nav class="tabs">
+  <button data-tab="dieta" class="ativo"><span>🍽️</span>Dieta</button>
+  <button data-tab="calc"><span>🧮</span>Calcular</button>
+  <button data-tab="alimentos"><span>🏷️</span>Alimentos</button>
+  <button data-tab="refs"><span>🎯</span>Referências</button>
+  <button data-tab="mais"><span>⚙️</span>Mais</button>
+</nav>
+
+<dialog id="modal"><div id="modal-conteudo"></div></dialog>
+<div id="toast" class="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
